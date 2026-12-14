@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>موقع التصويت الكتلة الشرقية المتحدة</title>
+  
+  <!-- خطوط عربية متناسقة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --mario-sky: #5c94fc;
+      --mario-red: #e52521;
+      --mario-green: #43b047;
+      --mario-yellow: #fbd000;
+      --mario-blue: #049cd8;
+      --mario-brick: #c84c0c;
+      --mario-brick-dark: #802000;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--mario-sky);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* خلفية سماء ماريو والغيوم المتحركة */
+    .mario-clouds {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.12), inset 0 -6px 0 #d8e8ff;
+      animation: floatCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+    }
+    .cloud::before {
+      width: 55%;
+      height: 140%;
+      top: -55%;
+      left: 15%;
+    }
+    .cloud::after {
+      width: 40%;
+      height: 110%;
+      top: -35%;
+      right: 18%;
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(calc(100vw + 250px)); }
+    }
+
+    /* التلال الخضراء في الخلفية */
+    .mario-hills {
+      position: fixed;
+      bottom: 64px;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hill {
+      position: absolute;
+      bottom: 0;
+      background: #00a800;
+      border: 4px solid #000;
+      border-bottom: none;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+
+    /* أرضية الطوب الكلاسيكية */
+    .mario-ground {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background-color: var(--mario-brick);
+      background-image: 
+        linear-gradient(335deg, var(--mario-brick-dark) 23px, transparent 23px),
+        linear-gradient(155deg, var(--mario-brick-dark) 23px, transparent 23px),
+        linear-gradient(335deg, var(--mario-brick-dark) 23px, transparent 23px),
+        linear-gradient(155deg, var(--mario-brick-dark) 23px, transparent 23px);
+      background-size: 58px 58px;
+      background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+      border-top: 5px solid #000;
+      z-index: 10;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.25);
+    }
+
+    /* شخصية ماريو المتحركة على الأرضية */
+    .mario-runner-track {
+      position: fixed;
+      bottom: 64px;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .mario-sprite {
+      position: absolute;
+      bottom: 0;
+      width: 44px;
+      height: 44px;
+      animation: marioPatrol 16s linear infinite;
+      filter: drop-shadow(2px 3px 0px rgba(0,0,0,0.4));
+    }
+
+    @keyframes marioPatrol {
+      0% { left: -50px; transform: scaleX(1); }
+      48% { left: calc(100vw - 60px); transform: scaleX(1); }
+      50% { left: calc(100vw - 60px); transform: scaleX(-1); }
+      98% { left: -50px; transform: scaleX(-1); }
+      100% { left: -50px; transform: scaleX(1); }
+    }
+
+    /* أزرار وبطاقات بنمط أركيد 8-bit حديث */
+    .arcade-box {
+      background: #fff;
+      border: 4px solid #000;
+      border-radius: 18px;
+      box-shadow: 0 8px 0 #000, 0 12px 24px rgba(0,0,0,0.28);
+    }
+
+    .question-block {
+      background: linear-gradient(135deg, #fbd000 0%, #f59e0b 100%);
+      border: 4px solid #000;
+      border-radius: 16px;
+      box-shadow: 0 7px 0 #000, inset 0 4px 0 rgba(255,255,255,0.65);
+      position: relative;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .block-screw {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #78350f;
+      border-radius: 50%;
+    }
+
+    .arcade-btn {
+      border: 3px solid #000;
+      box-shadow: 0 5px 0 #000;
+      transition: all 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .arcade-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #000;
+    }
+    .arcade-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    /* بطاقات الألعاب */
+    .game-card {
+      background: #ffffff;
+      border: 4px solid #000;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #000;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .game-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 11px 0 #000;
+    }
+    .game-card.selected {
+      background: #fef9c3;
+      border-color: #000;
+      box-shadow: 0 0 0 4px #fbd000, 0 9px 0 #000;
+      transform: translateY(-4px);
+    }
+
+    /* عملة ذهبية طائرة عند التصويت */
+    @keyframes coinPop {
+      0% { transform: translate(-50%, 0) scale(0.5) rotateY(0deg); opacity: 1; }
+      50% { transform: translate(-50%, -75px) scale(1.2) rotateY(180deg); opacity: 1; }
+      100% { transform: translate(-50%, -115px) scale(0.9) rotateY(360deg); opacity: 0; }
+    }
+    .flying-coin {
+      position: fixed;
+      font-size: 2.4rem;
+      pointer-events: none;
+      z-index: 100;
+      animation: coinPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+    }
+
+    /* أنميشن الظهور */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* نبض خفيف للنجمة */
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(8deg); }
+    }
+    .star-pulse {
+      animation: starPulse 2s ease-in-out infinite;
+    }
+
+    .mario-title-shadow {
+      text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- الغيوم المتحركة -->
+  <div class="mario-clouds" id="cloudsContainer"></div>
+
+  <!-- التلال والأنابيب الخضراء في الخلفية -->
+  <div class="mario-hills">
+    <div class="hill" style="width: 240px; height: 95px; right: 5%;"></div>
+    <div class="hill" style="width: 160px; height: 65px; left: 8%;"></div>
+    <!-- أنبوب أخضر كلاسيكي -->
+    <div class="hidden sm:block absolute bottom-0 left-[22%] w-16 h-20 bg-[#00a800] border-4 border-black border-b-0">
+      <div class="w-20 h-7 bg-[#00d800] border-4 border-black -mr-3 -mt-1"></div>
+    </div>
+  </div>
+
+  <!-- شخصية ماريو المتحركة -->
+  <div class="mario-runner-track">
+    <svg class="mario-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <!-- قبعة ماريو -->
+      <rect x="4" y="1" width="6" height="1" fill="#e52521"/>
+      <rect x="3" y="2" width="10" height="1" fill="#e52521"/>
+      <!-- الوجه والشعر -->
+      <rect x="3" y="3" width="3" height="1" fill="#6b3e08"/>
+      <rect x="6" y="3" width="3" height="1" fill="#ffcc99"/>
+      <rect x="9" y="3" width="1" height="1" fill="#000"/>
+      <rect x="10" y="3" width="1" height="1" fill="#ffcc99"/>
+      <rect x="2" y="4" width="2" height="1" fill="#6b3e08"/>
+      <rect x="4" y="4" width="1" height="1" fill="#ffcc99"/>
+      <rect x="5" y="4" width="1" height="1" fill="#6b3e08"/>
+      <rect x="6" y="4" width="4" height="1" fill="#ffcc99"/>
+      <rect x="10" y="4" width="3" height="1" fill="#ffcc99"/>
+      <rect x="2" y="5" width="2" height="1" fill="#6b3e08"/>
+      <rect x="4" y="5" width="2" height="1" fill="#ffcc99"/>
+      <rect x="6" y="5" width="1" height="1" fill="#6b3e08"/>
+      <rect x="7" y="5" width="3" height="1" fill="#ffcc99"/>
+      <rect x="10" y="5" width="4" height="1" fill="#ffcc99"/>
+      <rect x="3" y="6" width="2" height="1" fill="#6b3e08"/>
+      <rect x="5" y="6" width="4" height="1" fill="#ffcc99"/>
+      <rect x="9" y="6" width="4" height="1" fill="#000"/>
+      <rect x="4" y="7" width="8" height="1" fill="#ffcc99"/>
+      <!-- الجسم والبدلة -->
+      <rect x="3" y="8" width="2" height="1" fill="#e52521"/>
+      <rect x="5" y="8" width="1" height="1" fill="#049cd8"/>
+      <rect x="6" y="8" width="3" height="1" fill="#e52521"/>
+      <rect x="9" y="8" width="1" height="1" fill="#049cd8"/>
+      <rect x="2" y="9" width="3" height="1" fill="#e52521"/>
+      <rect x="5" y="9" width="1" height="1" fill="#049cd8"/>
+      <rect x="6" y="9" width="3" height="1" fill="#e52521"/>
+      <rect x="9" y="9" width="1" height="1" fill="#049cd8"/>
+      <rect x="10" y="9" width="3" height="1" fill="#e52521"/>
+      <rect x="1" y="10" width="4" height="1" fill="#e52521"/>
+      <rect x="5" y="10" width="5" height="1" fill="#049cd8"/>
+      <rect x="10" y="10" width="4" height="1" fill="#e52521"/>
+      <rect x="1" y="11" width="2" height="1" fill="#ffcc99"/>
+      <rect x="3" y="11" width="2" height="1" fill="#e52521"/>
+      <rect x="5" y="11" width="1" height="1" fill="#fbd000"/>
+      <rect x="6" y="11" width="3" height="1" fill="#049cd8"/>
+      <rect x="9" y="11" width="1" height="1" fill="#fbd000"/>
+      <rect x="10" y="11" width="2" height="1" fill="#e52521"/>
+      <rect x="12" y="11" width="2" height="1" fill="#ffcc99"/>
+      <rect x="3" y="12" width="9" height="1" fill="#049cd8"/>
+      <rect x="3" y="13" width="3" height="1" fill="#049cd8"/>
+      <rect x="9" y="13" width="3" height="1" fill="#049cd8"/>
+      <!-- الحذاء -->
+      <rect x="2" y="14" width="3" height="1" fill="#6b3e08"/>
+      <rect x="10" y="14" width="3" height="1" fill="#6b3e08"/>
+      <rect x="1" y="15" width="4" height="1" fill="#6b3e08"/>
+      <rect x="10" y="15" width="4" height="1" fill="#6b3e08"/>
+    </svg>
+  </div>
+
+  <!-- الأرضية الطوبية -->
+  <div class="mario-ground"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="relative z-20 max-w-4xl w-full mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 bg-black/80 text-white px-3.5 py-2 rounded-2xl border-2 border-white/30 backdrop-blur-sm">
+      <span class="text-xl">🍄</span>
+      <div>
+        <div class="text-[11px] text-yellow-300 font-bold leading-none">الكتلة الشرقية المتحدة • جولة #<span id="roundNumberBadge">1</span></div>
+        <div id="syncStatusText" class="text-xs font-bold text-emerald-400">جاري الاتصال...</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- زر فتح لوحة الأدمن -->
+      <button id="openAdminBtn" title="لوحة الأدمن السرية" class="arcade-btn bg-[#fbd000] hover:bg-yellow-300 text-black font-black px-3 py-2 rounded-xl flex items-center gap-1.5 text-sm">
+        <span class="star-pulse inline-block">⭐</span>
+        <span>الأدمن</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="relative z-20 max-w-4xl w-full mx-auto px-4 my-auto py-3">
+    
+    <!-- العنوان الرئيسي -->
+    <div class="text-center mb-5">
+      <h1 class="text-2xl sm:text-4xl font-black text-white mario-title-shadow tracking-wide leading-snug">
+        موقع التصويت الكتلة الشرقية المتحدة
+      </h1>
+      <p class="text-white font-bold text-sm sm:text-base mt-1 drop-shadow">
+        اختر لعبتك المفضلة واجمع العملات الذهبية! 🪙
+      </p>
+    </div>
+
+    <!-- المرحلة 1: شاشة تسجيل الدخول الخفيفة (صندوق علامة الاستفهام) -->
+    <section id="loginSection" class="max-w-md mx-auto animate-pop-in">
+      <div class="question-block p-6 sm:p-8 text-center">
+        <span class="block-screw top-2.5 right-2.5"></span>
+        <span class="block-screw top-2.5 left-2.5"></span>
+        <span class="block-screw bottom-2.5 right-2.5"></span>
+        <span class="block-screw bottom-2.5 left-2.5"></span>
+
+        <div class="w-16 h-16 mx-auto mb-3 bg-white border-4 border-black rounded-2xl flex items-center justify-center text-3xl font-black shadow-[0_4px_0_#000]">
+          ❓
+        </div>
+        <h2 class="text-2xl font-black text-black mb-1">مرحباً يا بطل!</h2>
+        <p class="text-amber-950 font-bold text-sm mb-5">اكتب اسمك لنعرف اختيارك في التصويت</p>
+
+        <form id="loginForm" class="space-y-4">
+          <input 
+            type="text" 
+            id="playerNameInput" 
+            maxlength="24"
+            required
+            placeholder="اكتب اسمك هنا (مثال: أحمد)..." 
+            class="w-full px-4 py-3.5 text-center text-lg font-black text-black bg-white border-4 border-black rounded-xl focus:outline-none focus:ring-4 focus:ring-red-500/40 shadow-[inset_0_3px_0_rgba(0,0,0,0.1)]"
+          />
+          <button type="submit" class="arcade-btn w-full bg-[#e52521] hover:bg-red-600 text-white font-black text-lg py-3.5 rounded-xl flex items-center justify-center gap-2">
+            <span>ابدأ التصويت</span>
+            <span>🎮</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- المرحلة 2: شاشة اختيار اللعبة والتصويت -->
+    <section id="votingSection" class="hidden animate-pop-in">
+      <!-- شريط ترحيب اللاعب -->
+      <div class="arcade-box p-3.5 sm:px-5 mb-5 flex flex-wrap items-center justify-between gap-3 bg-white/95">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧢</span>
+          <div>
+            <span class="text-xs text-slate-500 font-bold block">اللاعب الحالي</span>
+            <span id="currentPlayerBadge" class="text-base sm:text-lg font-black text-slate-900"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="myVoteStatus" class="text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border-2 border-slate-300">
+            لم تصوّت بعد
+          </div>
+          <button id="changeNameBtn" class="arcade-btn bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black px-3 py-1.5 rounded-xl">
+            تغيير الاسم
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة الألعاب -->
+      <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-5">
+        <!-- يتم توليد البطاقات تلقائياً عبر JS -->
+      </div>
+
+      <!-- رسالة تأكيد التصويت -->
+      <div id="voteToast" class="hidden mt-5 arcade-box bg-[#43b047] text-white p-3.5 text-center font-black text-sm sm:text-base animate-pop-in">
+        🎉 تم تسجيل صوتك بنجاح! يمكنك تغيير اختيارك في أي وقت بالضغط على لعبة أخرى.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- توقيع المطور في الأسفل فوق الأرضية -->
+  <footer class="relative z-20 text-center pb-2">
+    <span id="devSignature" class="inline-block bg-black/75 text-white/90 text-xs font-bold px-3.5 py-1 rounded-full border border-white/20 cursor-pointer select-none">
+      تطوير: اسحاق.bkh
+    </span>
+  </footer>
+
+  <!-- نافذة تسجيل دخول الأدمن -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="arcade-box max-w-sm w-full p-6 animate-pop-in relative">
+      <button id="closeAdminLoginBtn" class="absolute top-3 left-3 w-8 h-8 rounded-lg bg-red-500 text-white font-black border-2 border-black">✕</button>
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">🏰</div>
+        <h3 class="text-xl font-black text-slate-900">قلعة الأدمن</h3>
+        <p class="text-xs text-slate-500 font-bold mt-1">أدخل رمز المرور الخاص بالأدمن لمشاهدة النتائج وإدارة الألعاب</p>
+      </div>
+      <form id="adminLoginForm" class="space-y-3">
+        <input 
+          type="password" 
+          id="adminPassInput" 
+          placeholder="رمز المرور..." 
+          required
+          class="w-full px-4 py-3 text-center font-black border-3 border-black rounded-xl bg-slate-50 focus:outline-none"
+        />
+        <p id="adminErrorMsg" class="hidden text-center text-xs font-black text-red-600">رمز المرور غير صحيح!</p>
+        <button type="submit" class="arcade-btn w-full bg-[#fbd000] text-black font-black py-3 rounded-xl">
+          دخول قلعة الأدمن ⭐
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن الكاملة -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="arcade-box max-w-2xl w-full p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto animate-pop-in relative">
+      <div class="flex items-center justify-between border-b-4 border-black pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👑</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">نتائج التصويت وإدارة الألعاب</h3>
+            <p class="text-xs font-bold text-slate-500">إجمالي المصوتين في الجولة #<span id="adminRoundDisplay">1</span>: <span id="totalVotesCount" class="text-red-600 font-black">0</span></p>
+          </div>
+        </div>
+        <button id="closeAdminDashBtn" class="arcade-btn bg-red-500 text-white font-black px-3 py-1.5 rounded-xl text-sm">إغلاق ✕</button>
+      </div>
+
+      <!-- ملخص النسب المئوية -->
+      <div id="adminSummaryBars" class="space-y-3 mb-6">
+        <!-- يتم تعبئتها ديناميكياً -->
+      </div>
+
+      <!-- تفاصيل من صوّت لكل لعبة -->
+      <h4 class="font-black text-sm text-slate-800 mb-2.5 flex items-center gap-1.5">
+        <span>📋</span>
+        <span>قائمة الأصدقاء واختياراتهم:</span>
+      </h4>
+      <div id="adminVotersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
+        <!-- يتم تعبئتها ديناميكياً -->
+      </div>
+
+      <!-- قسم إدارة الألعاب (إضافة / مسح) -->
+      <div class="bg-slate-100 border-3 border-black rounded-2xl p-4 mb-5">
+        <h4 class="font-black text-sm text-slate-900 mb-3 flex items-center gap-1.5">
+          <span>🎮</span>
+          <span>إدارة قائمة الألعاب (إضافة أو مسح):</span>
+        </h4>
+
+        <!-- نموذج إضافة لعبة جديدة -->
+        <form id="addGameForm" class="flex flex-col sm:flex-row gap-2 mb-3">
+          <input 
+            type="text" 
+            id="newGameNameInput" 
+            maxlength="24"
+            required
+            placeholder="اسم اللعبة الجديدة..." 
+            class="flex-1 px-3 py-2 text-sm font-black bg-white border-2 border-black rounded-xl focus:outline-none"
+          />
+          <div class="flex gap-2">
+            <input 
+              type="text" 
+              id="newGameIconInput" 
+              maxlength="4"
+              value="🎮"
+              title="أيقونة اللعبة (إيموجي)"
+              class="w-14 text-center text-lg bg-white border-2 border-black rounded-xl focus:outline-none"
+            />
+            <select id="newGameColorInput" class="px-2.5 py-2 text-xs font-black bg-white border-2 border-black rounded-xl focus:outline-none">
+              <option value="from-red-500 to-orange-500">أحمر / برتقالي</option>
+              <option value="from-blue-500 to-cyan-500">أزرق / سماوي</option>
+              <option value="from-emerald-500 to-green-600">أخضر زمردي</option>
+              <option value="from-purple-600 to-indigo-600">بنفسجي ملكي</option>
+              <option value="from-amber-400 to-yellow-600">ذهبي / أصفر</option>
+              <option value="from-pink-500 to-rose-600">وردي / قرمزي</option>
+            </select>
+            <button type="submit" class="arcade-btn bg-[#43b047] hover:bg-green-600 text-white font-black px-4 py-2 rounded-xl text-xs whitespace-nowrap">
+              + إضافة
+            </button>
+          </div>
+        </form>
+
+        <!-- اختصارات إيموجي سريعة -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-3 text-xs">
+          <span class="font-bold text-slate-500">أيقونات سريعة:</span>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🔥</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🎯</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🪖</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🏗️</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🚀</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🃏</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">⚽</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🏎️</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">⚔️</button>
+          <button type="button" class="emoji-pick px-2 py-0.5 bg-white border border-black rounded-lg hover:bg-yellow-100">🧟</button>
+        </div>
+
+        <!-- قائمة الألعاب الحالية مع زر المسح -->
+        <div id="adminGamesManageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- يتم تعبئتها ديناميكياً -->
+        </div>
+      </div>
+
+      <!-- أزرار التحكم وتجديد القائمة -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-slate-200">
+        <button id="refreshPollBtn" class="arcade-btn bg-[#049cd8] hover:bg-sky-600 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          <span>🔄</span>
+          <span>تجديد قائمة التصويت (جولة جديدة)</span>
+        </button>
+        <button id="resetVotesBtn" class="arcade-btn bg-red-600 hover:bg-red-700 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          <span>🗑️</span>
+          <span>تصفير الأصوات فقط</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- منطق التطبيق والمؤثرات الصوتية والربط السحابي -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, getDocs, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. إعدادات الأدمن والربط السحابي (Firebase Config)
+    // =========================================================================
+    const ADMIN_PASSWORD = "admin123"; // غيّر هذه الكلمة لرمزك السري الخاص
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4njQJy6TFW5xRW7TQdixj7knvPy4nZVY",
+      authDomain: "ishak-8e690.firebaseapp.com",
+      projectId: "ishak-8e690",
+      storageBucket: "ishak-8e690.firebasestorage.app",
+      messagingSenderId: "185566132157",
+      appId: "1:185566132157:web:ee03e1eaf0e7e7f17644d4",
+      measurementId: "G-J913JLHWLT"
+    };
+
+    // الألعاب الافتراضية
+    const DEFAULT_GAMES = [
+      { id: "freefire", name: "فري فاير", icon: "🔥", color: "from-orange-500 to-red-600" },
+      { id: "valorant", name: "فالورنت", icon: "🎯", color: "from-rose-600 to-slate-900" },
+      { id: "pubg", name: "بوبجي", icon: "🪖", color: "from-amber-500 to-yellow-700" },
+      { id: "fortnite", name: "فورتنايت", icon: "🏗️", color: "from-blue-500 to-purple-600" },
+      { id: "amongus", name: "امونق اس", icon: "🚀", color: "from-red-500 to-pink-600" },
+      { id: "uno", name: "اونو", icon: "🃏", color: "from-emerald-500 to-teal-700" }
+    ];
+
+    let gamesList = [...DEFAULT_GAMES];
+    let currentRound = 1;
+
+    // =========================================================================
+    // 2. محرك المؤثرات الصوتية 8-Bit (بدون ملفات خارجية)
+    // =========================================================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.12) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      coin: () => {
+        playTone(987.77, 'square', 0.08, 0, 0.1);
+        playTone(1318.51, 'square', 0.28, 0.08, 0.1);
+      },
+      jump: () => {
+        try {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(620, audioCtx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.2);
+        } catch (e) {}
+      },
+      powerup: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        notes.forEach((n, i) => playTone(n, 'triangle', 0.09, i * 0.07, 0.14));
+      },
+      error: () => {
+        playTone(160, 'sawtooth', 0.2, 0, 0.12);
+      }
+    };
+
+    // =========================================================================
+    // 3. توليد الغيوم المتحركة في السماء
+    // =========================================================================
+    const cloudsContainer = document.getElementById('cloudsContainer');
+    for (let i = 0; i < 6; i++) {
+      const cloud = document.createElement('div');
+      cloud.className = 'cloud';
+      const width = 90 + Math.random() * 80;
+      cloud.style.width = `${width}px`;
+      cloud.style.height = `${width * 0.36}px`;
+      cloud.style.top = `${8 + i * 11}%`;
+      cloud.style.animationDuration = `${28 + Math.random() * 25}s`;
+      cloud.style.animationDelay = `${-Math.random() * 30}s`;
+      cloudsContainer.appendChild(cloud);
+    }
+
+    // =========================================================================
+    // 4. إدارة الحالة والتخزين (Firebase + LocalStorage Fallback)
+    // =========================================================================
+    let db = null;
+    let isCloudConnected = false;
+    let currentPlayerName = localStorage.getItem('mario_voter_name') || '';
+    let allVotes = {}; // { playerKey: { name, gameId, gameName, round, timestamp } }
+
+    const syncStatusText = document.getElementById('syncStatusText');
+
+    async function initStorage() {
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey.length > 5) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          await signInAnonymously(auth);
+          onAuthStateChanged(auth, (user) => {
+            if (user) {
+              isCloudConnected = true;
+              syncStatusText.textContent = "متصل أونلاين (مزامنة حية) 🟢";
+              syncStatusText.className = "text-xs font-bold text-emerald-400";
+              listenToCloudConfig();
+              listenToCloudVotes();
+            }
+          });
+          return;
+        } catch (err) {
+          console.warn("Firebase fallback to local mode:", err);
+        }
+      }
+
+      isCloudConnected = false;
+      syncStatusText.textContent = "وضع محلي (هذا الجهاز) 🟡";
+      syncStatusText.className = "text-xs font-bold text-yellow-300";
+      loadLocalConfig();
+      loadLocalVotes();
+      window.addEventListener('storage', () => {
+        loadLocalConfig();
+        loadLocalVotes();
+      });
+    }
+
+    // --- مزامنة قائمة الألعاب ورقم الجولة ---
+    function listenToCloudConfig() {
+      const configRef = doc(db, "settings", "poll_config");
+      onSnapshot(configRef, async (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.games)) {
+            gamesList = data.games;
+          }
+          if (typeof data.round === 'number') {
+            currentRound = data.round;
+          }
+        } else {
+          // تهيئة أولية في السحابة
+          await setDoc(configRef, { games: DEFAULT_GAMES, round: 1 });
+          gamesList = [...DEFAULT_GAMES];
+          currentRound = 1;
+        }
+        updateRoundUI();
+        renderGames();
+        updateMyVoteUI();
+        renderAdminDashboard();
+      });
+    }
+
+    function loadLocalConfig() {
+      try {
+        const savedGames = JSON.parse(localStorage.getItem('mario_games_list') || 'null');
+        if (Array.isArray(savedGames)) {
+          gamesList = savedGames;
+        } else {
+          gamesList = [...DEFAULT_GAMES];
+          localStorage.setItem('mario_games_list', JSON.stringify(gamesList));
+        }
+        currentRound = parseInt(localStorage.getItem('mario_poll_round') || '1', 10);
+      } catch (e) {
+        gamesList = [...DEFAULT_GAMES];
+        currentRound = 1;
+      }
+      updateRoundUI();
+      renderGames();
+    }
+
+    async function saveConfig(newGames, newRound) {
+      gamesList = newGames;
+      currentRound = newRound;
+      updateRoundUI();
+      renderGames();
+      renderAdminDashboard();
+
+      if (isCloudConnected && db) {
+        await setDoc(doc(db, "settings", "poll_config"), {
+          games: gamesList,
+          round: currentRound
+        });
+      } else {
+        localStorage.setItem('mario_games_list', JSON.stringify(gamesList));
+        localStorage.setItem('mario_poll_round', String(currentRound));
+      }
+    }
+
+    function updateRoundUI() {
+      document.getElementById('roundNumberBadge').textContent = currentRound;
+      document.getElementById('adminRoundDisplay').textContent = currentRound;
+    }
+
+    // --- مزامنة الأصوات ---
+    function listenToCloudVotes() {
+      const votesCol = collection(db, "game_votes");
+      onSnapshot(votesCol, (snapshot) => {
+        const updated = {};
+        snapshot.forEach((docSnap) => {
+          updated[docSnap.id] = docSnap.data();
+        });
+        allVotes = updated;
+        renderGames();
+        updateMyVoteUI();
+        renderAdminDashboard();
+      });
+    }
+
+    function loadLocalVotes() {
+      try {
+        allVotes = JSON.parse(localStorage.getItem('mario_local_votes') || '{}');
+      } catch (e) {
+        allVotes = {};
+      }
+      renderGames();
+      updateMyVoteUI();
+      renderAdminDashboard();
+    }
+
+    async function submitVote(game, clickEvent) {
+      if (!currentPlayerName) return;
+      sfx.coin();
+
+      if (clickEvent) {
+        const coin = document.createElement('div');
+        coin.className = 'flying-coin';
+        coin.textContent = '🪙';
+        const x = clickEvent.clientX || window.innerWidth / 2;
+        const y = clickEvent.clientY || window.innerHeight / 2;
+        coin.style.left = `${x}px`;
+        coin.style.top = `${y}px`;
+        document.body.appendChild(coin);
+        setTimeout(() => coin.remove(), 800);
+      }
+
+      const playerKey = currentPlayerName.trim().toLowerCase().replace(/[.#$/[\]]/g, '_');
+      const voteData = {
+        name: currentPlayerName.trim(),
+        gameId: game.id,
+        gameName: game.name,
+        round: currentRound,
+        timestamp: Date.now()
+      };
+
+      if (isCloudConnected && db) {
+        await setDoc(doc(db, "game_votes", playerKey), voteData);
+      } else {
+        allVotes[playerKey] = voteData;
+        localStorage.setItem('mario_local_votes', JSON.stringify(allVotes));
+        renderGames();
+        updateMyVoteUI();
+        renderAdminDashboard();
+      }
+
+      const toast = document.getElementById('voteToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    async function clearAllVotesOnly() {
+      if (isCloudConnected && db) {
+        const snap = await getDocs(collection(db, "game_votes"));
+        const promises = [];
+        snap.forEach((d) => promises.push(deleteDoc(doc(db, "game_votes", d.id))));
+        await Promise.all(promises);
+      } else {
+        allVotes = {};
+        localStorage.setItem('mario_local_votes', '{}');
+        renderGames();
+        updateMyVoteUI();
+        renderAdminDashboard();
+      }
+    }
+
+    // =========================================================================
+    // 5. واجهة المستخدم والتنقل بين الشاشات
+    // =========================================================================
+    const loginSection = document.getElementById('loginSection');
+    const votingSection = document.getElementById('votingSection');
+    const loginForm = document.getElementById('loginForm');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const currentPlayerBadge = document.getElementById('currentPlayerBadge');
+    const changeNameBtn = document.getElementById('changeNameBtn');
+    const gamesGrid = document.getElementById('gamesGrid');
+    const myVoteStatus = document.getElementById('myVoteStatus');
+
+    function showVotingScreen() {
+      loginSection.classList.add('hidden');
+      votingSection.classList.remove('hidden');
+      currentPlayerBadge.textContent = currentPlayerName;
+      renderGames();
+      updateMyVoteUI();
+    }
+
+    function showLoginScreen() {
+      votingSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+      playerNameInput.value = currentPlayerName;
+      playerNameInput.focus();
+    }
+
+    if (currentPlayerName) {
+      showVotingScreen();
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = playerNameInput.value.trim();
+      if (!val) return;
+      if (val === ADMIN_PASSWORD) {
+        playerNameInput.value = '';
+        openAdminDashboard();
+        return;
+      }
+      sfx.jump();
+      currentPlayerName = val;
+      localStorage.setItem('mario_voter_name', currentPlayerName);
+      showVotingScreen();
+    });
+
+    changeNameBtn.addEventListener('click', () => {
+      sfx.jump();
+      showLoginScreen();
+    });
+
+    function getMyCurrentVote() {
+      if (!currentPlayerName) return null;
+      const key = currentPlayerName.trim().toLowerCase().replace(/[.#$/[\]]/g, '_');
+      return allVotes[key] || null;
+    }
+
+    function updateMyVoteUI() {
+      const myVote = getMyCurrentVote();
+      const validGame = myVote ? gamesList.find(g => g.id === myVote.gameId) : null;
+      if (myVote && validGame) {
+        myVoteStatus.innerHTML = `اختيارك: <span class="text-emerald-700">${validGame.icon} ${validGame.name}</span>`;
+        myVoteStatus.className = "text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 border-2 border-emerald-500";
+      } else {
+        myVoteStatus.textContent = "لم تصوّت بعد";
+        myVoteStatus.className = "text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border-2 border-slate-300";
+      }
+    }
+
+    function renderGames() {
+      const myVote = getMyCurrentVote();
+      gamesGrid.innerHTML = '';
+
+      if (gamesList.length === 0) {
+        gamesGrid.innerHTML = `
+          <div class="col-span-full arcade-box p-6 text-center font-black text-slate-600">
+            لا توجد ألعاب في القائمة حالياً. بانتظار الأدمن لإضافة الألعاب! 🎮
+          </div>
+        `;
+        return;
+      }
+
+      gamesList.forEach((game) => {
+        const isSelected = myVote && myVote.gameId === game.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `game-card p-4 sm:p-5 text-center flex flex-col items-center justify-center gap-2.5 cursor-pointer ${isSelected ? 'selected' : ''}`;
+
+        card.innerHTML = `
+          ${isSelected ? '<span class="absolute top-2.5 right-2.5 bg-[#43b047] text-white text-[11px] font-black px-2 py-0.5 rounded-full border-2 border-black">تم الاختيار ✓</span>' : ''}
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${game.color || 'from-blue-500 to-cyan-500'} border-4 border-black flex items-center justify-center text-3xl sm:text-4xl shadow-[0_4px_0_#000]">
+            ${game.icon || '🎮'}
+          </div>
+          <div class="text-lg sm:text-xl font-black text-slate-900 mt-1">${game.name}</div>
+          <div class="text-xs font-bold ${isSelected ? 'text-amber-700' : 'text-slate-400'}">
+            ${isSelected ? 'صوتك مسجّل هنا 🪙' : 'اضغط للتصويت'}
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => submitVote(game, e));
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 6. لوحة تحكم الأدمن (إدارة الألعاب + تجديد القائمة + النتائج)
+    // =========================================================================
+    const openAdminBtn = document.getElementById('openAdminBtn');
+    const adminLoginModal = document.getElementById('adminLoginModal');
+    const closeAdminLoginBtn = document.getElementById('closeAdminLoginBtn');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminPassInput = document.getElementById('adminPassInput');
+    const adminErrorMsg = document.getElementById('adminErrorMsg');
+    const adminDashboardModal = document.getElementById('adminDashboardModal');
+    const closeAdminDashBtn = document.getElementById('closeAdminDashBtn');
+    const resetVotesBtn = document.getElementById('resetVotesBtn');
+    const refreshPollBtn = document.getElementById('refreshPollBtn');
+    const addGameForm = document.getElementById('addGameForm');
+    const newGameNameInput = document.getElementById('newGameNameInput');
+    const newGameIconInput = document.getElementById('newGameIconInput');
+    const newGameColorInput = document.getElementById('newGameColorInput');
+    const devSignature = document.getElementById('devSignature');
+
+    let isAdminAuthenticated = false;
+    let sigClicks = 0;
+
+    devSignature.addEventListener('click', () => {
+      sigClicks++;
+      if (sigClicks >= 3) {
+        sigClicks = 0;
+        openAdminEntry();
+      }
+    });
+
+    function openAdminEntry() {
+      sfx.jump();
+      if (isAdminAuthenticated) {
+        openAdminDashboard();
+      } else {
+        adminErrorMsg.classList.add('hidden');
+        adminPassInput.value = '';
+        adminLoginModal.classList.remove('hidden');
+        setTimeout(() => adminPassInput.focus(), 100);
+      }
+    }
+
+    openAdminBtn.addEventListener('click', openAdminEntry);
+    closeAdminLoginBtn.addEventListener('click', () => adminLoginModal.classList.add('hidden'));
+
+    adminLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (adminPassInput.value === ADMIN_PASSWORD) {
+        isAdminAuthenticated = true;
+        adminLoginModal.classList.add('hidden');
+        openAdminDashboard();
+      } else {
+        sfx.error();
+        adminErrorMsg.classList.remove('hidden');
+      }
+    });
+
+    function openAdminDashboard() {
+      sfx.powerup();
+      renderAdminDashboard();
+      adminDashboardModal.classList.remove('hidden');
+    }
+
+    closeAdminDashBtn.addEventListener('click', () => adminDashboardModal.classList.add('hidden'));
+
+    // اختصارات الإيموجي السريعة
+    document.querySelectorAll('.emoji-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        newGameIconInput.value = btn.textContent;
+      });
+    });
+
+    // إضافة لعبة جديدة
+    addGameForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = newGameNameInput.value.trim();
+      const icon = newGameIconInput.value.trim() || '🎮';
+      const color = newGameColorInput.value;
+      if (!name) return;
+
+      sfx.coin();
+      const newGame = {
+        id: 'game_' + Date.now(),
+        name,
+        icon,
+        color
+      };
+
+      const updatedGames = [...gamesList, newGame];
+      newGameNameInput.value = '';
+      await saveConfig(updatedGames, currentRound);
+    });
+
+    // حذف لعبة من القائمة
+    let pendingDeleteGameId = null;
+    async function handleDeleteGame(gameId) {
+      if (pendingDeleteGameId !== gameId) {
+        pendingDeleteGameId = gameId;
+        renderAdminDashboard();
+        setTimeout(() => {
+          if (pendingDeleteGameId === gameId) {
+            pendingDeleteGameId = null;
+            renderAdminDashboard();
+          }
+        }, 3000);
+        return;
+      }
+
+      pendingDeleteGameId = null;
+      sfx.error();
+      const updatedGames = gamesList.filter(g => g.id !== gameId);
+      await saveConfig(updatedGames, currentRound);
+    }
+
+    // تجديد قائمة التصويت (تصفير الأصوات + بدء جولة جديدة)
+    let confirmRefresh = false;
+    refreshPollBtn.addEventListener('click', async () => {
+      if (!confirmRefresh) {
+        confirmRefresh = true;
+        refreshPollBtn.innerHTML = '<span>⚠️</span><span>اضغط للتأكيد: بدء جولة جديدة!</span>';
+        setTimeout(() => {
+          confirmRefresh = false;
+          refreshPollBtn.innerHTML = '<span>🔄</span><span>تجديد قائمة التصويت (جولة جديدة)</span>';
+        }, 3000);
+        return;
+      }
+
+      confirmRefresh = false;
+      refreshPollBtn.innerHTML = '<span>🔄</span><span>تجديد قائمة التصويت (جولة جديدة)</span>';
+      sfx.powerup();
+      await clearAllVotesOnly();
+      await saveConfig(gamesList, currentRound + 1);
+    });
+
+    // تصفير الأصوات فقط
+    let confirmReset = false;
+    resetVotesBtn.addEventListener('click', async () => {
+      if (!confirmReset) {
+        confirmReset = true;
+        resetVotesBtn.innerHTML = '<span>⚠️</span><span>تأكيد المسح؟</span>';
+        setTimeout(() => {
+          confirmReset = false;
+          resetVotesBtn.innerHTML = '<span>🗑️</span><span>تصفير الأصوات فقط</span>';
+        }, 3000);
+        return;
+      }
+
+      confirmReset = false;
+      resetVotesBtn.innerHTML = '<span>🗑️</span><span>تصفير الأصوات فقط</span>';
+      sfx.error();
+      await clearAllVotesOnly();
+    });
+
+    function renderAdminDashboard() {
+      const votesArray = Object.values(allVotes);
+      const validVotes = votesArray.filter(v => gamesList.some(g => g.id === v.gameId));
+      const total = validVotes.length;
+      document.getElementById('totalVotesCount').textContent = total;
+      updateRoundUI();
+
+      const summaryBars = document.getElementById('adminSummaryBars');
+      const votersList = document.getElementById('adminVotersList');
+      const manageList = document.getElementById('adminGamesManageList');
+      summaryBars.innerHTML = '';
+      votersList.innerHTML = '';
+      manageList.innerHTML = '';
+
+      // 1. ترتيب الألعاب حسب الأصوات وعرض النتائج
+      const gameStats = gamesList.map(game => {
+        const voters = validVotes.filter(v => v.gameId === game.id);
+        return { ...game, count: voters.length, voters };
+      }).sort((a, b) => b.count - a.count);
+
+      if (gameStats.length === 0) {
+        summaryBars.innerHTML = `<p class="text-xs font-bold text-slate-400 text-center py-3">أضف ألعاباً من الأسفل لبدء التصويت</p>`;
+      }
+
+      gameStats.forEach((stat, index) => {
+        const pct = total > 0 ? Math.round((stat.count / total) * 100) : 0;
+        const isLeader = index === 0 && stat.count > 0;
+
+        summaryBars.innerHTML += `
+          <div class="bg-slate-50 border-2 border-black rounded-xl p-2.5">
+            <div class="flex items-center justify-between text-sm font-black mb-1">
+              <span>${isLeader ? '🏆 ' : ''}${stat.icon} ${stat.name}</span>
+              <span>${stat.count} صوت (${pct}%)</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-black">
+              <div class="h-full bg-gradient-to-l ${stat.color || 'from-blue-500 to-cyan-500'} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+
+        const namesBadges = stat.voters.length > 0
+          ? stat.voters.map(v => `<span class="inline-block bg-yellow-200 border border-black text-black text-xs font-black px-2 py-0.5 rounded-lg">${v.name}</span>`).join(' ')
+          : `<span class="text-xs text-slate-400 font-bold">لا يوجد مصوتون بعد</span>`;
+
+        votersList.innerHTML += `
+          <div class="border-2 border-black rounded-xl p-3 bg-white">
+            <div class="font-black text-sm text-slate-900 mb-1.5 flex items-center justify-between">
+              <span>${stat.icon} ${stat.name}</span>
+              <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-md border border-slate-300">${stat.count}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${namesBadges}
+            </div>
+          </div>
+        `;
+      });
+
+      // 2. قائمة إدارة الألعاب (مسح لعبة)
+      gamesList.forEach(game => {
+        const isConfirming = pendingDeleteGameId === game.id;
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between bg-white border-2 border-black rounded-xl px-3 py-2";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 font-black text-sm text-slate-900">
+            <span>${game.icon}</span>
+            <span>${game.name}</span>
+          </div>
+          <button type="button" class="del-game-btn px-2.5 py-1 rounded-lg text-xs font-black border-2 border-black transition-colors ${isConfirming ? 'bg-red-600 text-white' : 'bg-red-100 hover:bg-red-200 text-red-800'}">
+            ${isConfirming ? 'تأكيد المسح؟' : 'مسح 🗑️'}
+          </button>
+        `;
+        row.querySelector('.del-game-btn').addEventListener('click', () => handleDeleteGame(game.id));
+        manageList.appendChild(row);
+      });
+    }
+
+    // تشغيل التهيئة عند فتح الصفحة
+    initStorage();
+  </script>
+</body>
+</html>
